@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import  { useState, useEffect } from "react";
 import { Calendar, RefreshCw } from "lucide-react";
 import ComponentCard from "../../../components/common/ComponentCard";
 import DatePicker from "../../../components/form/date-picker";
@@ -48,7 +48,7 @@ export default function NotificationAnalytics({
   const fetchAnalytics = async (start?: string | null, end?: string | null) => {
     try {
       setLoading(true);
-      const response = await getOverallAnalytics(start || null, end || null);
+      const response:any = await getOverallAnalytics(start??undefined, end??undefined);
       console.log(response)
 
       if (response.success) {
@@ -113,7 +113,7 @@ export default function NotificationAnalytics({
                   startDate: d ? new Date(d).toISOString() : null,
                 });
               }}
-              disabled={loading}
+              
             />
           </div>
           <div className="flex-1 min-w-[200px]">
@@ -130,7 +130,7 @@ export default function NotificationAnalytics({
                   endDate: d ? new Date(d).toISOString() : null,
                 });
               }}
-              disabled={loading}
+              
             />
           </div>
           <div className="flex gap-2">
@@ -147,7 +147,7 @@ export default function NotificationAnalytics({
               variant="outline"
               size="sm"
               onClick={handleResetFilter}
-              disabled={loading}
+              
               startIcon={<RefreshCw className="size-4" />}
             >
               Reset

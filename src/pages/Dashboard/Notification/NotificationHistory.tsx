@@ -1,5 +1,4 @@
-// NotificationHistory.tsx - Updated with Edit Modal and Enhanced Notification Details
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Clock,
   Save,
@@ -96,8 +95,8 @@ export default function NotificationHistory({
   ) => {
     try {
       setLoading(true);
-      const response = await getNotificationHistory(
-        status || null,
+      const response:any = await getNotificationHistory(
+        status,
         page,
         limit
       );
@@ -138,7 +137,7 @@ export default function NotificationHistory({
   // Fetch analytics
   const fetchAnalytics = async () => {
     try {
-      const response = await getOverallAnalytics();
+      const response:any = await getOverallAnalytics();
       if (response.success) {
         const data = response.data;
         setAnalytics({
@@ -161,7 +160,7 @@ export default function NotificationHistory({
       const analyticsResponse = await getNotificationAnalytics(notificationId);
 
       // Fetch delivery logs
-      const logsResponse = await getDeliveryLogs(notificationId, null, 1, 100);
+      const logsResponse:any = await getDeliveryLogs(notificationId, undefined, 1, 100);
 
       if (logsResponse.success) {
         setDeliveryLogs(logsResponse.data.logs);
@@ -207,7 +206,7 @@ export default function NotificationHistory({
   const handleStop = async (notificationId: string) => {
     if (window.confirm("Are you sure you want to stop this notification?")) {
       try {
-        const response = await stopNotification(notificationId);
+        const response:any = await stopNotification(notificationId);
         if (response.success) {
           alert("Notification stopped successfully");
           fetchNotifications(statusFilter, pagination.currentPage);
@@ -227,7 +226,7 @@ export default function NotificationHistory({
       window.confirm("Are you sure you want to retry failed notifications?")
     ) {
       try {
-        const response = await retryFailedNotifications(notificationId);
+        const response:any= await retryFailedNotifications(notificationId);
         if (response.success) {
           alert("Retry initiated successfully");
           fetchNotifications(statusFilter, pagination.currentPage);
@@ -267,7 +266,7 @@ export default function NotificationHistory({
 
     try {
       setLoading(true);
-      const response = await updateNotification(selectedNotification.id, {
+      const response:any = await updateNotification(selectedNotification.id, {
         message: {
           title: editForm.title,
           body: editForm.body,
@@ -332,7 +331,7 @@ export default function NotificationHistory({
               ]}
               defaultValue={statusFilter}
               onChange={handleStatusFilterChange}
-              disabled={loading}
+          
             />
           </div>
           <Button

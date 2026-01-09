@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState } from "react";
 import { Send, Save, Users } from "lucide-react";
 import ComponentCard from "../../../components/common/ComponentCard";
 import Label from "../../../components/form/Label";
@@ -18,7 +18,7 @@ import { getAllUsers } from "../../../api/auth.api.js";
 export default function NotificationCreate() {
   const [loading, setLoading] = useState(false);
   const [users, setUsers] = useState<any[]>([]);
-  const [maxPushPerDay, setMaxPushPerDay] = useState<number>(0);
+  const [maxPushPerDay, setMaxPushPerDay] = useState(0);
 
   const [notificationConfig, setNotificationConfig] = useState<any>({
     type: "push",
@@ -52,15 +52,15 @@ export default function NotificationCreate() {
 
   /* ================= FETCH USERS ================= */
   const handleUsers = async () => {
-    const data = await getAllUsers();
-    if (data?.success) {
+    const data: any = await getAllUsers();
+    if (data.success) {
       setUsers(data.users || []);
     }
   };
 
   useEffect(() => {
     handleUsers();
-  }, []); 
+  }, []);
 
   const countryOptions = React.useMemo(() => {
     const uniqueCountries = new Set<string>();
@@ -119,7 +119,6 @@ export default function NotificationCreate() {
       return true;
     });
   }, [users, notificationConfig.audience]);
-
 
   /* ================= SUBMIT ================= */
   const handleSubmit = async (isDraft = false) => {
@@ -192,7 +191,7 @@ export default function NotificationCreate() {
   const handleUpdateMaxPush = async () => {
     try {
       setLoading(true);
-      await updateNotificationConfig(parseInt(String(maxPushPerDay)));
+      await updateNotificationConfig(maxPushPerDay);
       alert("Max push notifications updated");
     } catch {
       alert("Failed to update config");
@@ -289,7 +288,7 @@ export default function NotificationCreate() {
                       });
                     }}
                     placeholder="Pick a date"
-                    disabled={loading}
+                    // disabled={loading}
                   />
                 </div>
                 <div>
@@ -377,7 +376,7 @@ export default function NotificationCreate() {
                         },
                       })
                     }
-                    disabled={loading}
+                    // disabled={loading}
                   />
                 </div>
               </div>
@@ -397,7 +396,7 @@ export default function NotificationCreate() {
                       });
                     }}
                     placeholder="Pick start date"
-                    disabled={loading}
+                    // disabled={loading}
                   />
                 </div>
                 <div>
@@ -415,7 +414,7 @@ export default function NotificationCreate() {
                       });
                     }}
                     placeholder="Pick end date"
-                    disabled={loading}
+                    // disabled={loading}
                   />
                 </div>
               </div>
@@ -465,7 +464,7 @@ export default function NotificationCreate() {
                     audience: { ...notificationConfig.audience, type: value },
                   })
                 }
-                disabled={loading}
+                // disabled={loading}
               />
             </div>
             {notificationConfig.audience.type === "filtered" && (
@@ -548,7 +547,7 @@ export default function NotificationCreate() {
                           },
                         });
                       }}
-                      disabled={loading}
+                      // disabled={loading}
                     />
                     <DatePicker
                       id="join-end"
@@ -566,7 +565,7 @@ export default function NotificationCreate() {
                           },
                         });
                       }}
-                      disabled={loading}
+                      // disabled={loading}
                     />
                   </div>
                 </div>
@@ -648,7 +647,7 @@ export default function NotificationCreate() {
                     message: { ...notificationConfig.message, language: v },
                   })
                 }
-                disabled={loading}
+                // disabled={loading}
               />
             </div>
           </div>
@@ -704,14 +703,14 @@ export default function NotificationCreate() {
               type="number"
               placeholder="e.g., 5"
               value={maxPushPerDay}
-              onChange={(e) => setMaxPushPerDay(e.target.value)}
+              onChange={(e) => setMaxPushPerDay(Number(e.target.value))}
               disabled={loading}
             />
           </div>
 
           <Button
             variant="outline"
-            onClick={() => handleUpdateMaxPush(false)}
+            onClick={() => handleUpdateMaxPush()}
             disabled={loading || !maxPushPerDay}
             className="sm:w-auto"
           >

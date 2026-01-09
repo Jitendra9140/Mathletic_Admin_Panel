@@ -170,7 +170,7 @@ export const retryFailedNotifications = (notificationId) => {
  * @param {string} startDate - Optional start date filter (ISO format)
  * @param {string} endDate - Optional end date filter (ISO format)
  */
-export const getOverallAnalytics = (startDate = null, endDate = null) => {
+export const getOverallAnalytics = (startDate  = null, endDate= null) => {
   const params = {};
   if (startDate) params.startDate = startDate;
   if (endDate) params.endDate = endDate;
