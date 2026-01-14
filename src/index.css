@@ -3,7 +3,7 @@ layer(base);
 
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (.dark &);
 
 @theme {
   --font-*: initial;
@@ -273,8 +273,13 @@ layer(base);
   }
 
   &::-webkit-scrollbar-thumb {
-    @apply bg-gray-200 rounded-full dark:bg-gray-700;
-  }
+  @apply bg-gray-200 rounded-full;
+}
+
+.dark &::-webkit-scrollbar-thumb {
+  background-color: var(--color-gray-700);
+}
+
 }
 .dark .custom-scrollbar::-webkit-scrollbar-thumb {
   background-color: #344054;
@@ -766,12 +771,15 @@ span.flatpickr-weekday,
 }
 
 .simplebar-scrollbar::before {
-  @apply !bg-gray-200 !rounded-full dark:!bg-gray-700 !opacity-100;
+  @apply !bg-gray-200 !rounded-full !opacity-100;
 }
 
 .dark .simplebar-scrollbar::before {
-  @apply !bg-gray-700;
+  background-color: var(--color-gray-700);
 }
+
+
+
 
 .simplebar-scrollbar.simplebar-visible:before {
   @apply opacity-100;
