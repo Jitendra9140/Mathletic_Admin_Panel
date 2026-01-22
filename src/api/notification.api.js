@@ -8,7 +8,7 @@ import api from "./axiosInstance";
  * Update notification configuration (max push per day)
  */
 export const updateNotificationConfig = (maxPushNotificationsPerDay) => {
-  console.log(maxPushNotificationsPerDay)
+  console.log(maxPushNotificationsPerDay);
   return api.put("/notifications/config", {
     maxPushNotificationsPerDay,
   });
@@ -24,83 +24,18 @@ export const updateNotificationConfig = (maxPushNotificationsPerDay) => {
  * @param {boolean} isDraft - Whether to save as draft
  */
 export const createNotification = (notificationData, isDraft = false) => {
-  console.log(notificationData)
-  // Format scheduled date and time properly
-  let scheduledDate = null;
-  let scheduledTime = null;
-
-  if (
-    notificationData.sendTiming === "schedule" &&
-    notificationData.scheduleDate &&
-    notificationData.scheduleTime
-  ) {
-    // Convert scheduleDate to YYYY-MM-DD format
-    const dateObj = new Date(notificationData.scheduleDate);
-    const year = dateObj.getFullYear();
-    const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const day = String(dateObj.getDate()).padStart(2, "0");
-    scheduledDate = `${year}-${month}-${day}`;
-
-    // Convert scheduleTime to HH:mm:ss format
-    const timeValue = notificationData.scheduleTime;
-    const formattedTime =
-      timeValue.length === 5 ? `${timeValue}:00` : timeValue;
-
-    // Create full datetime string
-    scheduledTime = `${scheduledDate}T${formattedTime}`;
-  }
-
-  // Format recurring config dates
-  let recurringConfig = null;
-  if (notificationData.isRecurring && notificationData.recurringConfig) {
-    const formatDate = (date) => {
-      if (!date) return null;
-      const dateObj = new Date(date);
-      const year = dateObj.getFullYear();
-      const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const day = String(dateObj.getDate()).padStart(2, "0");
-      return `${year}-${month}-${day}`;
-    };
-
-    recurringConfig = {
-      frequency: notificationData.recurringConfig.frequency,
-      startDate: formatDate(notificationData.recurringConfig.startDate),
-      endDate: formatDate(notificationData.recurringConfig.endDate),
-      lastPlayedDate: null,
-      customInterval: notificationData.recurringConfig.customInterval || null,
-    };
-  }
-
+  // Frontend already sends proper payload, just pass it directly
   const payload = {
     type: notificationData.type,
-    sendType: notificationData.sendTiming === "schedule" ? "scheduled" : "now",
-    scheduledTime: scheduledTime,
-    scheduledDate: scheduledDate,
-    timezoneAware: notificationData.isTimezoneAware || false,
-    isRecurring: notificationData.isRecurring || false,
-    recurringConfig: recurringConfig,
+    sendType: notificationData.sendType,
+    scheduledTime: notificationData.scheduledTime,
+    scheduledDate: notificationData.scheduledDate,
+    timezoneAware: notificationData.timezoneAware,
+    isRecurring: notificationData.isRecurring,
+    recurringConfig: notificationData.recurringConfig,
     audience: {
-      targetType: notificationData.audience.type,
-      filters:
-        notificationData.audience.type === "filtered"
-          ? {
-              userType: notificationData.audience.userTypes || [],
-              userRating: parseRatingRanges(
-                notificationData.audience.ratingRanges || []
-              ),
-              countries: notificationData.audience.countries || [],
-              joiningDateRange:
-                notificationData.audience.joiningDateRange &&
-                notificationData.audience.joiningDateRange.start &&
-                notificationData.audience.joiningDateRange.end
-                  ? {
-                      startDate:
-                        notificationData.audience.joiningDateRange.start,
-                      endDate: notificationData.audience.joiningDateRange.end,
-                    }
-                  : null,
-            }
-          : {},
+      targetType: notificationData.audience.targetType || "all",
+      filters: notificationData.audience.filters,
     },
     message: {
       title: notificationData.message.title,
@@ -112,25 +47,9 @@ export const createNotification = (notificationData, isDraft = false) => {
     status: isDraft ? "draft" : "scheduled",
   };
 
-  console.log("API Payload being sent:", JSON.stringify(payload, null, 2));
+  console.log("📤 API Payload being sent:", JSON.stringify(payload, null, 2));
 
   return api.post("/notifications", payload);
-};
-
-
-/**
- * Parse rating ranges from string format to min/max objects
- * Example: ["0-500", "500-1000"] => [{min: 0, max: 500}, {min: 500, max: 1000}]
- */
-const parseRatingRanges = (ranges) => {
-  return ranges.map((range) => {
-    if (range.includes("+")) {
-      const min = parseInt(range.replace("+", ""));
-      return { min, max: 999999 };
-    }
-    const [min, max] = range.split("-").map(Number);
-    return { min, max };
-  });
 };
 
 /**
@@ -170,7 +89,7 @@ export const retryFailedNotifications = (notificationId) => {
  * @param {string} startDate - Optional start date filter (ISO format)
  * @param {string} endDate - Optional end date filter (ISO format)
  */
-export const getOverallAnalytics = (startDate  = null, endDate= null) => {
+export const getOverallAnalytics = (startDate = null, endDate = null) => {
   const params = {};
   if (startDate) params.startDate = startDate;
   if (endDate) params.endDate = endDate;
@@ -213,7 +132,7 @@ export const getDeliveryLogs = (
   notificationId,
   status = null,
   page = 1,
-  limit = 50
+  limit = 50,
 ) => {
   const params = { page, limit };
   if (status) params.status = status;
@@ -261,7 +180,7 @@ export const getTargetedUserCount = async (audienceConfig) => {
           language: "en",
         },
       },
-      true
+      true,
     );
 
     return response.data.data.targetedUsers;

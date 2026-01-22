@@ -88,7 +88,7 @@ export default function NotificationCreate() {
       if (
         notificationConfig.audience.userTypes.length &&
         !notificationConfig.audience.userTypes.includes(
-          user?.accountStatus?.state
+          user?.accountStatus?.state,
         )
       ) {
         return false;
@@ -138,7 +138,7 @@ export default function NotificationCreate() {
         sendType: notificationConfig.sendTiming === "now" ? "now" : "scheduled",
         scheduledDate:
           notificationConfig.sendTiming === "schedule"
-            ? new Date(notificationConfig.scheduleDate).toString()
+            ? notificationConfig.scheduleDate
             : null,
         scheduledTime:
           notificationConfig.sendTiming === "schedule"
@@ -155,11 +155,12 @@ export default function NotificationCreate() {
             notificationConfig.audience.type === "filtered"
               ? {
                   userTypes: notificationConfig.audience.userTypes,
+                  ratingRanges: notificationConfig.audience.ratingRanges,
                   countries: notificationConfig.audience.countries,
                   joiningDateRange:
                     notificationConfig.audience.joiningDateRange,
                 }
-              : {},
+              : null,
         },
         message: {
           title: notificationConfig.message.title,
@@ -171,16 +172,23 @@ export default function NotificationCreate() {
         status: isDraft ? "draft" : "scheduled",
       };
 
+      console.log(
+        "📤 Sending payload to backend:",
+        JSON.stringify(payload, null, 2),
+      );
+
       const res = await createNotification(payload);
 
       if (res?.data?.success) {
         alert(
           isDraft
             ? "Notification saved as draft"
-            : "Notification created successfully"
+            : "Notification created successfully",
         );
+        console.log("✅ Notification created:", res.data);
       }
     } catch (err: any) {
+      console.error("❌ Error creating notification:", err);
       alert(err?.response?.data?.message || "Something went wrong");
     } finally {
       setLoading(false);
